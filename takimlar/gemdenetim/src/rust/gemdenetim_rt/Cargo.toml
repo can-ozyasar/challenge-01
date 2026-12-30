@@ -1,0 +1,14 @@
+[package]
+name = "gemdenetim-rt"
+version = "5.0.0"
+edition = "2021"
+description = "GemDenetim v5 — Sıfır-Python, sıfır-ORT, doğrudan libvx_tidl_rt.so C7x+MMA üretim motoru"
+
+# Sıfır dış crate bağımlılığı: T3 Gemstone O1 üzerinde %100 internetsiz derlenir!
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

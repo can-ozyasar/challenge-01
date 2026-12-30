@@ -1,0 +1,91 @@
+{
+  "sicaklik_son_c": 44.981,
+  "sensorler": {
+    "imu_kalibrasyon": {
+      "aktif": true,
+      "chip_id": "0xEA",
+      "ornek_sayisi": 100,
+      "efektif_hz": 119.9,
+      "yercekimi_norm_g": 0.9878,
+      "durgun_ivme_rms_g": 0.00182,
+      "durgun_jiro_rms_dps": 0.0,
+      "ivme_esik_g": 0.035,
+      "jiro_esik_dps": 4.0
+    },
+    "imu_canli": {
+      "aktif": true,
+      "chip_id": "0xEA",
+      "ivme_rms_g": 0.00172,
+      "jiro_rms_dps": 0.0,
+      "ivme_esik_g": 0.035,
+      "jiro_esik_dps": 4.0,
+      "titresim_var": false,
+      "ornekleme_hz": 98.7
+    },
+    "hdc2010": {
+      "sensor": "hdc2010",
+      "cihaz": "iio:device0",
+      "ortam_sicaklik_c": 36.83,
+      "bagil_nem_yuzde": 15.77
+    }
+  },
+  "fewshot_hizlandirilmis": {
+    "tek_c7x_4cekirdek_neon": {
+      "k_shot": 10,
+      "auroc": 0.9969,
+      "adaptasyon_ms": 1250.2,
+      "ort_c7x_gomme_ms": 33.72,
+      "ort_4cekirdek_neon_esleme_ms": 13.79,
+      "ort_toplam_ms": 62.6,
+      "fps": 15.98
+    },
+    "cift_c7x_4cekirdek_neon": {
+      "islenen_kare": 60,
+      "gecen_sn": 2.297,
+      "fps": 26.12
+    }
+  },
+  "wave5_nv12_hud": {
+    "basarili": true,
+    "cozunurluk": "1280x720 NV12",
+    "kare_sayisi": 60,
+    "wave5_uc_uca_sn": 3.554,
+    "wave5_uc_uca_fps": 16.88,
+    "h264_boyut_kb": 17.9,
+    "hud_cizim_ms": 0.169,
+    "hata": ""
+  },
+  "cpu_vs_c7x_v5_odd": {
+    "v5_odd_u8_arm_cpu_ms": 5506.5,
+    "v5_odd_u8_arm_cpu_fps": 0.182,
+    "v5_odd_u8_c_uc_kol": {
+      "motor": "gemdenetim-c-rt-uc-kol",
+      "mimari": "aarch64-neon",
+      "giris": "uint8",
+      "shared_mem": true,
+      "ae_c7x2": true,
+      "islenen": 40,
+      "fps": 20.6,
+      "p50_ms": 48.52,
+      "p95_ms": 48.7,
+      "ort_c7x_ms": 47.41,
+      "ort_cp_in_ms": 0.327,
+      "ort_cp_out_ms": 0.081,
+      "rss_mb": 13.29
+    },
+    "v5_odd_u8_c_cift_ortusmeli": {
+      "motor": "gemdenetim-c-rt-cift-c7x",
+      "mimari": "aarch64-neon",
+      "giris": "uint8",
+      "shared_mem": true,
+      "islenen": 80,
+      "fps": 35.67,
+      "p50_ms": 55.84,
+      "p95_ms": 57.85,
+      "ort_c7x_ms": 54.95,
+      "rss_mb": 19.47
+    },
+    "hizlanma_tek_c7x_vs_cpu_x": 114.2,
+    "hizlanma_cift_c7x_vs_cpu_x": 196.4
+  }
+}

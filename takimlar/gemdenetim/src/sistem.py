@@ -169,3 +169,9 @@ def kart_bilgisi() -> dict:
         if os.environ.get(degisken):
             bilgi[degisken.lower()] = os.environ[degisken]
     return bilgi
+
+
+def c7x_saglik(artifacts_dizini: str | Path | None = None) -> dict:
+    """C7x+MMA / RPMSG / TIOVX ön sağlık durumunu döndürür (v5 donanım güvenlik katmanı)."""
+    from donanim_guvenlik import c7x_on_kontrol
+    return c7x_on_kontrol(artifacts_dizini)

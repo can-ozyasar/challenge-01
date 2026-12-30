@@ -1,0 +1,93 @@
+{
+  "mimari": "x86_64",
+  "abi": {
+    "derli": true,
+    "gecerli": true,
+    "tensor_boyut": 616,
+    "params_boyut": 1648,
+    "ptr_ofset": 584,
+    "stats_ofset": 592
+  },
+  "pdn_net_surum": "0x20250429",
+  "ae_net_surum": "0x20250429",
+  "abi_11_0_uyumlu": true,
+  "c7x_on_kontrol": {
+    "hazir": false,
+    "mimari": "x86_64",
+    "euid": 1000,
+    "dev_mem_ok": false,
+    "libvx_tidl_rt": null,
+    "rpmsg_kanallari": [],
+    "remoteproc": {},
+    "tiovx_semaforlari": [],
+    "native_abi": {
+      "derli": true,
+      "gecerli": true,
+      "tensor_boyut": 616,
+      "params_boyut": 1648,
+      "ptr_ofset": 584,
+      "stats_ofset": 592
+    },
+    "net_surum_hex": "0x20250429",
+    "metadata": {
+      "subgraph_adi": "subgraph_0",
+      "giris_adlari": [
+        "giris"
+      ],
+      "cikis_adlari": [
+        "harita"
+      ],
+      "dugum_sayisi": 22
+    },
+    "uyarilar": [
+      "Hedef kart dışı mimari (x86_64); C7x donanım çağrıları yerine CPU/yerel yol beklenir."
+    ],
+    "hatalar": []
+  },
+  "c_cekirdek": {
+    "hizli_aktif": true,
+    "mimari": "x86_64-avx2",
+    "eslik": {
+      "renk_ozellik_max_fark": 7.22e-05,
+      "mahalanobis_max_fark": 8.2e-06,
+      "pad_f32_max_fark": 0.0,
+      "pad_u8_max_fark": 0,
+      "ae_mse_max_fark": 6e-07,
+      "fuzyon_max_fark": 2e-07,
+      "eslik_gecti": true
+    },
+    "hiz_ms": {
+      "cielab_numpy_ms": 0.652,
+      "cielab_c_ms": 0.129,
+      "cielab_hizlanma_x": 5.07,
+      "nchw_pad_numpy_ms": 1.395,
+      "nchw_pad_c_ms": 0.051,
+      "nchw_pad_hizlanma_x": 27.52,
+      "nv12_640x480_to_256_c_ms": 0.273
+    }
+  },
+  "ood_ve_adaptasyon": {
+    "gecti": true,
+    "saglam_kontrol_durumlari": [
+      "NORMAL",
+      "NORMAL",
+      "NORMAL",
+      "NORMAL",
+      "NORMAL",
+      "NORMAL"
+    ],
+    "kamera_kapali": "SAHNE_OOD",
+    "asiri_parlak": "SAHNE_OOD",
+    "yanlis_yuzey": "SAHNE_OOD",
+    "hafif_isik_115": "ISIK_KAYMASI",
+    "adaptasyon_saglam_guncelledi": true,
+    "adaptasyon_kusur_reddetti": true,
+    "adaptasyon_ood_geri_aldi": true
+  },
+  "guvenli_kapatma": {
+    "gecti": true,
+    "sinyal_yakalandi": true,
+    "cikarim_yarida_kesilmedi": true,
+    "cikista_temizlendi": true
+  }
+}

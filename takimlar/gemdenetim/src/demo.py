@@ -40,9 +40,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from donanim_guvenlik import GuvenliKapatma  # noqa: E402
 from gpio_cikis import GpioAlarmCikisi  # noqa: E402
 from imu_kapisi import ImuTitresimKapisi  # noqa: E402
 from model import MODEL_DIZINI, GemDenetim, bgr_oku, kare_kirp, kusur_ozeti, tam_boy_harita  # noqa: E402
+from v5_motor import GemDenetimV5  # noqa: E402
 from sistem import IslemCpuOlcer, en_yuksek_sicaklik, islem_bellegi_mb  # noqa: E402
 
 try:
@@ -680,10 +682,24 @@ def main() -> int:
                              help="kart üstü ICM-20948 SPI IMU titreşim/bulanıklık kapısını etkinleştir")
     ayristirici.add_argument("--gpio-hat", type=int, default=None,
                              help="kusur anında HIGH çekilecek 40-pin GPIO hattı (isteğe bağlı)")
+    ayristirici.add_argument("--v5", action="store_true",
+                             help="v5 motoru etkinleştir (Doğrudan TIDL-RT + C/NEON + OOD + çevrimiçi adaptasyon)")
+    ayristirici.add_argument("--adaptif", action="store_true",
+                             help="--v5 ile birlikte korumalı çevrimiçi aydınlatma adaptasyonunu aç")
+    ayristirici.add_argument("--ood-dosya", type=Path, default=None,
+                             help="--v5 ile birlikte özel OOD sahne kapısı JSON dosyası")
     ayristirici.add_argument("--tam-ekran", action="store_true")
     a = ayristirici.parse_args()
 
-    model = GemDenetim(a.model_dizini, mod=a.mod)
+    kapatma = GuvenliKapatma(kur_sinyal=True)
+    kapatma.__enter__()
+    if a.v5:
+        v5_mod = "cpu" if a.mod == "cpu" else "otomatik"
+        model = GemDenetimV5(a.model_dizini, mod=v5_mod, ood_yolu=a.ood_dosya,
+                             adaptif=a.adaptif, guvenli_kapatma=kapatma)
+    else:
+        model = GemDenetim(a.model_dizini, mod=a.mod)
+        kapatma.kaydet(model.kapat)
     imu = ImuTitresimKapisi() if a.imu else None
     if imu is not None:
         kal = imu.durgun_kalibre_et(50, 0.01)
@@ -720,7 +736,7 @@ def main() -> int:
     son_alfa = 0.60
 
     try:
-        while True:
+        while not kapatma.dur_istendi:
             if web is not None and web.duraklatildi:
                 if son_kare_durumu is not None and abs(web.alfa_ust - son_alfa) > 1e-4:
                     sk_kare, sk_harita, sk_skor, sk_anormal, sk_ozet, sk_ad = son_kare_durumu
@@ -734,7 +750,8 @@ def main() -> int:
             kare = kaynak.oku()
             if kare is None:
                 break
-            skor, harita, sure = model.skorla(cv2.cvtColor(kare, cv2.COLOR_BGR2RGB))
+            with kapatma.cikarim_bolgesi():
+                skor, harita, sure = model.skorla(cv2.cvtColor(kare, cv2.COLOR_BGR2RGB))
             toplam_kare += 1
             son_skorlar.append(skor)
             son_sureler.append(sure)
@@ -789,6 +806,7 @@ def main() -> int:
                     "kare_adi": kaynak.son_ad, "toplam_kare": toplam_kare, "kusurlu_kare": kusurlu_kare,
                     "kusur_orani_yuzde": round(100.0 * kusurlu_kare / max(toplam_kare, 1), 2),
                     "imu": imu_bilgi, "titresim_bastirildi": titresim_bastirildi,
+                    "ood": sure.get("ood"), "adaptasyon": sure.get("adaptasyon"),
                     "gecmis": list(skor_gecmisi), "kusur_gunlugu": list(kusur_gunlugu),
                 })
             if a.kaydet:
@@ -810,7 +828,7 @@ def main() -> int:
         imu.kapat()
     if gpio is not None:
         gpio.kapat()
-    model.kapat()
+    kapatma.__exit__(None, None, None)
     if yazici is not None:
         yazici.release()
     if toplam_kare == 0:

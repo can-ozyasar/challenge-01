@@ -1,0 +1,162 @@
+{
+  "kart": {
+    "kart": "T3 Gemstone O1 Obsidian",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "mimari": "aarch64",
+    "cekirdek_sayisi": 4,
+    "python": "3.10.12",
+    "onnxruntime": "1.15.0",
+    "saglayicilar": [
+      "TIDLExecutionProvider",
+      "TIDLCompilationProvider",
+      "CPUExecutionProvider"
+    ],
+    "soc": "j722s",
+    "edgeai_sdk_version": "11_00_00",
+    "edgeai_version": "11.0"
+  },
+  "on_kontrol": {
+    "hazir": true,
+    "mimari": "aarch64",
+    "euid": 0,
+    "dev_mem_ok": true,
+    "libvx_tidl_rt": "/usr/lib/libvx_tidl_rt.so",
+    "rpmsg_kanallari": [
+      "virtio0.rpmsg_chrdev.-1.13",
+      "virtio0.rpmsg_chrdev.-1.21",
+      "virtio1.rpmsg_chrdev.-1.13",
+      "virtio1.rpmsg_chrdev.-1.21",
+      "virtio2.rpmsg_chrdev.-1.13",
+      "virtio2.rpmsg_chrdev.-1.21"
+    ],
+    "remoteproc": {
+      "7e000000.dsp": "running",
+      "7e200000.dsp": "running",
+      "79000000.r5f": "offline",
+      "78400000.r5f": "running"
+    },
+    "tiovx_semaforlari": [
+      "sem.tiovxsem",
+      "sem.tiovxsem_data_ref",
+      "sem.tiovxsem_log_mem"
+    ],
+    "native_abi": {
+      "derli": true,
+      "gecerli": true,
+      "tensor_boyut": 616,
+      "params_boyut": 1648,
+      "ptr_ofset": 584,
+      "stats_ofset": 592
+    },
+    "net_surum_hex": "0x20250429",
+    "metadata": {
+      "subgraph_adi": "subgraph_0",
+      "giris_adlari": [
+        "giris"
+      ],
+      "cikis_adlari": [
+        "harita"
+      ],
+      "dugum_sayisi": 22
+    },
+    "uyarilar": [
+      "/dev/shm altında 3 TIOVX semafor dosyası mevcut (sem.tiovxsem). Önceki süreç zorla sonlandırıldıysa `GuvenliKapatma` ile temiz açılış gerekir."
+    ],
+    "hatalar": []
+  },
+  "hdc2010_baslangic": {
+    "sensor": "hdc2010",
+    "cihaz": "iio:device0",
+    "ortam_sicaklik_c": 38.02,
+    "bagil_nem_yuzde": 16.03
+  },
+  "sicaklik_baslangic_c": 42.462,
+  "hizli_mimari": "aarch64-neon",
+  "pdn_s_dogrudan_silikon": {
+    "auroc": 1.0,
+    "f1": 0.9944,
+    "fp": 0,
+    "fn": 1,
+    "esik": 0.7096,
+    "bootstrap": {
+      "n_bootstrap": 10000,
+      "auroc_ci95": [
+        1.0,
+        1.0
+      ],
+      "f1_ci95": [
+        0.9829,
+        1.0
+      ]
+    },
+    "ort_toplam_ms": 74.08,
+    "p95_toplam_ms": 74.92,
+    "ort_c7x_proc_ms": 67.98,
+    "fps_tek_c7x": 13.5
+  },
+  "v5_odd_u8_silikon": {
+    "auroc_yalniz_doku": 0.9829,
+    "auroc_birlesik_cielab": 1.0,
+    "bootstrap_birlesik": {
+      "n_bootstrap": 10000,
+      "auroc_ci95": [
+        1.0,
+        1.0
+      ],
+      "f1_ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "f1_colab_esik_0347": 0.9889,
+    "ort_toplam_ms": 52.22,
+    "p95_toplam_ms": 52.58,
+    "ort_c7x_proc_ms": 47.37,
+    "fps_tek_c7x": 19.15
+  },
+  "fewshot_64d_c7x_silikon": {
+    "k_shot": 10,
+    "test_ornek": 107,
+    "auroc": 0.9969,
+    "adaptasyon_toplam_ms": 1600.17,
+    "ort_c7x_gomme_ms": 33.66,
+    "ort_neon_patchcore_esleme_ms": 48.6,
+    "ort_toplam_ms": 97.27,
+    "fps": 10.28
+  },
+  "ood_ve_nv12_silikon": {
+    "ood_28_saglam_normal_veya_isik": 28,
+    "ood_28_saglam_toplam": 28,
+    "ood_kamera_kapali": "SAHNE_OOD",
+    "nv12_720p_hud_cizim_ms": 0.169,
+    "nv12_720p_to_rgb256_ms": 2.041
+  },
+  "soak_2000_cift_c7x_v5_odd": {
+    "sonuc": {
+      "motor": "gemdenetim-c-rt-cift-c7x",
+      "mimari": "aarch64-neon",
+      "giris": "uint8",
+      "shared_mem": true,
+      "islenen": 2000,
+      "fps": 34.42,
+      "p50_ms": 57.95,
+      "p95_ms": 59.52,
+      "ort_c7x_ms": 54.81,
+      "rss_mb": 19.56
+    },
+    "sicaklik_bas_c": 43.382,
+    "sicaklik_son_c": 49.042,
+    "hdc2010_son": {
+      "sensor": "hdc2010",
+      "cihaz": "iio:device0",
+      "ortam_sicaklik_c": 39.13,
+      "bagil_nem_yuzde": 15.35
+    },
+    "ddr_shared_mem": [
+      "1026464.088935 s: DDR_SHARED_MEM: Alloc's: 18 alloc's of 18589968 bytes",
+      "1026464.088939 s: DDR_SHARED_MEM: Free's : 18 free's  of 18589968 bytes",
+      "1026464.088944 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes"
+    ]
+  },
+  "python_rss_mb": 175.93359375
+}

@@ -14,6 +14,9 @@ titreşimi hesaplar; durgun taban kalibrasyonunu aşan sarsıntıda `titresim_va
 
 from __future__ import annotations
 
+import ctypes
+import fcntl
+import os
 import struct
 import threading
 import time
@@ -25,6 +28,63 @@ try:
     import spidev  # type: ignore[import-not-found]
 except ImportError:
     spidev = None
+
+
+class _IoctlSpiDev:
+    """Harici `spidev` paketi olmadan Linux `/dev/spidevB.D` ioctl sürücüsü (sıfır bağımlılık)."""
+
+    SPI_IOC_WR_MODE = 0x40016B01
+    SPI_IOC_WR_BITS_PER_WORD = 0x40016B03
+    SPI_IOC_WR_MAX_SPEED_HZ = 0x40046B04
+    SPI_IOC_MESSAGE_1 = 0x40206B00
+
+    def __init__(self) -> None:
+        self._fd: int | None = None
+        self._speed = 1_000_000
+
+    def open(self, bus: int, dev: int) -> None:
+        self._fd = os.open(f"/dev/spidev{bus}.{dev}", os.O_RDWR)
+        fcntl.ioctl(self._fd, self.SPI_IOC_WR_BITS_PER_WORD, struct.pack("B", 8))
+
+    @property
+    def max_speed_hz(self) -> int:
+        return self._speed
+
+    @max_speed_hz.setter
+    def max_speed_hz(self, val: int) -> None:
+        self._speed = int(val)
+        if self._fd is not None:
+            fcntl.ioctl(self._fd, self.SPI_IOC_WR_MAX_SPEED_HZ, struct.pack("I", self._speed))
+
+    @property
+    def mode(self) -> int:
+        return 3
+
+    @mode.setter
+    def mode(self, val: int) -> None:
+        if self._fd is not None:
+            fcntl.ioctl(self._fd, self.SPI_IOC_WR_MODE, struct.pack("B", int(val)))
+
+    def xfer2(self, veri: list[int]) -> list[int]:
+        assert self._fd is not None
+        tx = (ctypes.c_uint8 * len(veri))(*veri)
+        rx = (ctypes.c_uint8 * len(veri))()
+        # struct spi_ioc_transfer (32 bayt LP64 Linux): tx_buf, rx_buf, len, speed_hz, delay_usecs, bits_per_word, cs_change, ...
+        tr = struct.pack(
+            "=QQIIHBBBBBB",
+            ctypes.addressof(tx),
+            ctypes.addressof(rx),
+            len(veri),
+            self._speed,
+            0, 8, 0, 0, 0, 0, 0,
+        )
+        fcntl.ioctl(self._fd, self.SPI_IOC_MESSAGE_1, tr)
+        return list(rx)
+
+    def close(self) -> None:
+        if self._fd is not None:
+            os.close(self._fd)
+            self._fd = None
 
 ICM20948_WHO_AM_I_REG = 0x00
 ICM20948_WHO_AM_I_VAL = 0xEA
@@ -69,11 +129,8 @@ class ImuTitresimKapisi:
 
     def baglan(self) -> bool:
         """ICM-20948 SPI bağlantısını açar, WHO_AM_I (0xEA) doğrular ve ölçümü başlatır."""
-        if spidev is None:
-            self.hata = "spidev paketi kurulu değil"
-            return False
         try:
-            spi = spidev.SpiDev()
+            spi = spidev.SpiDev() if spidev is not None else _IoctlSpiDev()
             spi.open(self.bus, self.dev)
             spi.max_speed_hz = self.hiz_hz
             spi.mode = 3

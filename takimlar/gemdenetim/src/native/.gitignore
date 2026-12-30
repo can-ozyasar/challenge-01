@@ -1,0 +1,4 @@
+# Mimariye özgü derlenmiş ortak kütüphaneler ve ikili dosya (hedef cihazda derle.sh ile üretilir)
+*.so
+*.o
+gemdenetim_c_rt

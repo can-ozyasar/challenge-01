@@ -1,0 +1,89 @@
+{
+  "cihaz": "cuda",
+  "dhash_carpet": {
+    "egitim": 280,
+    "test": 117,
+    "en_yakin_hamming": 73,
+    "yakin_kopya": 0
+  },
+  "ood_kalibrasyon": {
+    "ornek": 280,
+    "esik_uyari": 4.9116,
+    "esik_ood": 7.6214
+  },
+  "fewshot_64d": {
+    "onnx": "gemdenetim_fewshot_64d.onnx",
+    "kategoriler": {
+      "carpet": {
+        "k_shot": 10,
+        "test_ornek": 117,
+        "auroc": 0.9872,
+        "adaptasyon_ms": 2531.55
+      },
+      "tile": {
+        "k_shot": 10,
+        "test_ornek": 117,
+        "auroc": 0.9957,
+        "adaptasyon_ms": 1200.21
+      },
+      "leather": {
+        "k_shot": 10,
+        "test_ornek": 124,
+        "auroc": 0.8922,
+        "adaptasyon_ms": 1203.88
+      },
+      "wood": {
+        "k_shot": 10,
+        "test_ornek": 79,
+        "auroc": 0.8575,
+        "adaptasyon_ms": 1232.36
+      },
+      "bottle": {
+        "k_shot": 10,
+        "test_ornek": 83,
+        "auroc": 0.9944,
+        "adaptasyon_ms": 1210.76
+      }
+    }
+  },
+  "ae_v5": {
+    "yontem": "v5_tek_alt_grafik_dwconv_ae",
+    "onnx": "gemdenetim_ae_v5_tidl.onnx",
+    "q_bas": 0.008411134593188763,
+    "q_son": 0.021690189838409424,
+    "w": 0.25,
+    "parametre": 246019,
+    "sure_sn": 56.5
+  },
+  "odd_kernel_soup": {
+    "onnx": "gemdenetim_v5_odd_tidl.onnx",
+    "tekil_auroc": {
+      "42": 0.9687,
+      "137": 0.9679,
+      "2026": 0.9623
+    },
+    "soup_auroc": 0.9807,
+    "soup_f1": 0.9659,
+    "bootstrap": {
+      "n_bootstrap": 10000,
+      "auroc_ci95": [
+        0.953,
+        0.9984
+      ],
+      "f1_ci95": [
+        0.9364,
+        0.9888
+      ]
+    },
+    "q_bas": 1.2994120121002197,
+    "q_son": 1.913874864578247,
+    "esik": 0.3467060625553131,
+    "ogrenci_parametre": 3086592
+  },
+  "sahi_karo_512": {
+    "auroc": 0.9611,
+    "f1": 0.8516,
+    "v4_onceki_auroc": 0.9005,
+    "esik": 1.2119214534759521
+  }
+}

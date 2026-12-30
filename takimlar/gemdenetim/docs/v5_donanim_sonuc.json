@@ -1,0 +1,119 @@
+{
+  "mimari": "aarch64",
+  "abi": {
+    "derli": true,
+    "gecerli": true,
+    "tensor_boyut": 616,
+    "params_boyut": 1648,
+    "ptr_ofset": 584,
+    "stats_ofset": 592
+  },
+  "pdn_net_surum": "0x20250429",
+  "ae_net_surum": "0x20250429",
+  "abi_11_0_uyumlu": true,
+  "c7x_on_kontrol": {
+    "hazir": true,
+    "mimari": "aarch64",
+    "euid": 0,
+    "dev_mem_ok": true,
+    "libvx_tidl_rt": "/usr/lib/libvx_tidl_rt.so",
+    "rpmsg_kanallari": [
+      "virtio0.rpmsg_chrdev.-1.13",
+      "virtio0.rpmsg_chrdev.-1.21",
+      "virtio1.rpmsg_chrdev.-1.13",
+      "virtio1.rpmsg_chrdev.-1.21",
+      "virtio2.rpmsg_chrdev.-1.13",
+      "virtio2.rpmsg_chrdev.-1.21"
+    ],
+    "remoteproc": {
+      "7e000000.dsp": "running",
+      "7e200000.dsp": "running",
+      "79000000.r5f": "offline",
+      "78400000.r5f": "running"
+    },
+    "tiovx_semaforlari": [
+      "sem.tiovxsem",
+      "sem.tiovxsem_data_ref",
+      "sem.tiovxsem_log_mem"
+    ],
+    "native_abi": {
+      "derli": true,
+      "gecerli": true,
+      "tensor_boyut": 616,
+      "params_boyut": 1648,
+      "ptr_ofset": 584,
+      "stats_ofset": 592
+    },
+    "net_surum_hex": "0x20250429",
+    "metadata": {
+      "subgraph_adi": "subgraph_0",
+      "giris_adlari": [
+        "giris"
+      ],
+      "cikis_adlari": [
+        "harita"
+      ],
+      "dugum_sayisi": 22
+    },
+    "uyarilar": [
+      "/dev/shm altında 3 TIOVX semafor dosyası mevcut (sem.tiovxsem). Önceki süreç zorla sonlandırıldıysa `GuvenliKapatma` ile temiz açılış gerekir."
+    ],
+    "hatalar": []
+  },
+  "c_cekirdek": {
+    "hizli_aktif": true,
+    "mimari": "aarch64-neon",
+    "eslik": {
+      "renk_ozellik_max_fark": 6.48e-05,
+      "mahalanobis_max_fark": 8.4e-06,
+      "pad_f32_max_fark": 0.0,
+      "pad_u8_max_fark": 0,
+      "ae_mse_max_fark": 5e-07,
+      "fuzyon_max_fark": 1.2e-06,
+      "eslik_gecti": true
+    },
+    "hiz_ms": {
+      "cielab_numpy_ms": 8.915,
+      "cielab_c_ms": 2.62,
+      "cielab_hizlanma_x": 3.4,
+      "nchw_pad_numpy_ms": 3.227,
+      "nchw_pad_c_ms": 0.913,
+      "nchw_pad_hizlanma_x": 3.53,
+      "nv12_640x480_to_256_c_ms": 1.909
+    }
+  },
+  "ood_ve_adaptasyon": {
+    "gecti": true,
+    "saglam_kontrol_durumlari": [
+      "NORMAL",
+      "NORMAL",
+      "NORMAL",
+      "NORMAL",
+      "NORMAL",
+      "NORMAL"
+    ],
+    "kamera_kapali": "SAHNE_OOD",
+    "asiri_parlak": "SAHNE_OOD",
+    "yanlis_yuzey": "SAHNE_OOD",
+    "hafif_isik_115": "ISIK_KAYMASI",
+    "adaptasyon_saglam_guncelledi": true,
+    "adaptasyon_kusur_reddetti": true,
+    "adaptasyon_ood_geri_aldi": true
+  },
+  "guvenli_kapatma": {
+    "gecti": true,
+    "sinyal_yakalandi": true,
+    "cikarim_yarida_kesilmedi": true,
+    "cikista_temizlendi": true
+  },
+  "kart_canli": {
+    "arka_uc": "dogrudan_tidl",
+    "saglayici": "Doğrudan TIDL-RT (C7x_1, f32) || C7x_2 AE + C/aarch64-neon",
+    "ornek_sayisi": 12,
+    "ort_toplam_ms": 104.33,
+    "p95_toplam_ms": 105.18,
+    "ort_model_ms": 96.09,
+    "ort_c7x_proc_ms": 68.35,
+    "fps": 9.59
+  }
+}

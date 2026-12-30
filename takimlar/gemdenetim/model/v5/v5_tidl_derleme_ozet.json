@@ -1,0 +1,43 @@
+{
+  "ae_v5_int8": {
+    "net_version": "0x20250429",
+    "abi_uyumlu": true,
+    "tidl_dugum": 31,
+    "onnx_dugum": 41,
+    "cpu_dugumleri": [
+      "/ae/dec3/dec3.0/Conv",
+      "/ae/dec3/dec3.1/Relu",
+      "/ae/dec4/dec4.1/Relu",
+      "/ae/dec4/dec4.2/Conv",
+      "/kucult1/Conv",
+      "/kucult2/Conv",
+      "/Add",
+      "/Add_1",
+      "/Mul",
+      "/ortalama/Conv"
+    ],
+    "alt_grafik_sayisi": 2,
+    "boyut_mb": 3.13,
+    "metadata": "numGraphNodes=33\n0:subGraphName=subgraph_0\n0:numInputs=1\n0:numOutputs=1\n0:inputIdx=0\n0:inDataNames=goruntu\n0:outDataNames=/ae/dec4/dec4.2/Conv_output_0\n1:subGraphName=subgraph_1\n1:numInputs=2\n1:numOutputs=1\n1:inputIdx=0,1\n1:inDataNames=/kucult2/Conv_output_0,/ae/dec4/dec4.2/Conv_output_0\n1:outDataNames=ae_harita"
+  },
+  "fewshot_64d_u8": {
+    "net_version": "0x20250429",
+    "abi_uyumlu": true,
+    "tidl_dugum": 11,
+    "onnx_dugum": 11,
+    "cpu_dugumleri": [],
+    "alt_grafik_sayisi": 1,
+    "boyut_mb": 5.18,
+    "metadata": "numGraphNodes=11\n0:subGraphName=subgraph_0\n0:numInputs=1\n0:numOutputs=1\n0:inputIdx=0\n0:inDataNames=giris\n0:outDataNames=yamalar"
+  },
+  "v5_odd_u8": {
+    "net_version": "0x20250429",
+    "abi_uyumlu": true,
+    "tidl_dugum": 23,
+    "onnx_dugum": 23,
+    "cpu_dugumleri": [],
+    "alt_grafik_sayisi": 1,
+    "boyut_mb": 8.15,
+    "metadata": "numGraphNodes=23\n0:subGraphName=subgraph_0\n0:numInputs=1\n0:numOutputs=1\n0:inputIdx=0\n0:inDataNames=giris\n0:outDataNames=harita"
+  }
+}
