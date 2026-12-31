@@ -7,6 +7,8 @@
 [![RAM](https://img.shields.io/badge/RAM-10.73_MB_RSS-5f3dc4?style=flat)](takimlar/gemdenetim/docs/v5_mimari_tasarim.md)
 [![v6 Binary](https://img.shields.io/badge/v6_Tek_%C4%B0kili-118_KB_C99%2FNEON-e8590c?style=flat)](takimlar/gemdenetim/docs/v6_mimari_tasarim.md)
 [![Demo](https://img.shields.io/badge/Demo_Videosu-YouTube-c92a2a?style=flat&logo=youtube&logoColor=white)](https://youtu.be/PThbBr_jhlQ)
+[![Medium](https://img.shields.io/badge/Medium-Teknik_Yaz%C4%B1-000000?style=flat&logo=medium&logoColor=white)](https://medium.com/@canozyasar35/3-31-fpsten-35-67-fps-e-i%CC%87lk-g%C3%B6m%C3%BCl%C3%BC-npu-projemde-ti-am67a-t3-gemstone-o1-%C3%BCzerinde-%C3%B6%C4%9Frendiklerim-78d3c0573c01)
+[![GitHub](https://img.shields.io/badge/GitHub-%40can--ozyasar-181717?style=flat&logo=github&logoColor=white)](https://github.com/can-ozyasar)
 [![Lisans](https://img.shields.io/badge/Lisans-MIT-blue.svg)](takimlar/gemdenetim/LICENSE)
 
 > **Proje Konumu:** Bu depo T3 Gemstone Challenge · Edge AI yarışma şablonunu (`takimlar/<takim-adi>/`) izler. **GemDenetim'e ait tüm kaynak kodu, C/Rust motorları, TIDL derleme çıktıları ve donanım doğrulama kayıtları doğrudan [`takimlar/gemdenetim/`](takimlar/gemdenetim/) dizinindedir.**
@@ -17,7 +19,8 @@
 [**`v5` Gerçek `o1-03` Silikon Raporu**](takimlar/gemdenetim/docs/v5_mimari_tasarim.md) ·
 [**Saf-C / NEON Motorları**](takimlar/gemdenetim/src/native/) ·
 [**Sıfır-Crate Rust Motoru**](takimlar/gemdenetim/src/rust/gemdenetim_rt/) ·
-[**Canlı Donanım Demosu (YouTube)**](https://youtu.be/PThbBr_jhlQ)
+[**Canlı Donanım Demosu (YouTube)**](https://youtu.be/PThbBr_jhlQ) ·
+[**Medium Teknik Yazısı**](https://medium.com/@canozyasar35/3-31-fpsten-35-67-fps-e-i%CC%87lk-g%C3%B6m%C3%BCl%C3%BC-npu-projemde-ti-am67a-t3-gemstone-o1-%C3%BCzerinde-%C3%B6%C4%9Frendiklerim-78d3c0573c01)
 
 ---
 
@@ -164,11 +167,13 @@ cd ../.. && python3 olcum/kontrol.py --takim gemdenetim
 
 ---
 
-## Takım ve Lisans
+## Takım, Bağlantılar ve Lisans
 
 - **Takım:** SAÜ Synapse — Proje: **GemDenetim**
-- **Takım Kaptanı:** [@can-ozyasar](https://github.com/can-ozyasar)
+- **Takım Kaptanı:** [@can-ozyasar](https://github.com/can-ozyasar) ([GitHub Profili](https://github.com/can-ozyasar))
 - **Üyeler:** [@can-ozyasar](https://github.com/can-ozyasar), [@ahmettarikturkmen](https://github.com/ahmettarikturkmen)
+- **Medium Yazısı:** [3,31 FPS'ten 35,67 FPS'e: İlk Gömülü NPU Projemde TI AM67A (T3 Gemstone O1) Üzerinde Öğrendiklerim](https://medium.com/@canozyasar35/3-31-fpsten-35-67-fps-e-i%CC%87lk-g%C3%B6m%C3%BCl%C3%BC-npu-projemde-ti-am67a-t3-gemstone-o1-%C3%BCzerinde-%C3%B6%C4%9Frendiklerim-78d3c0573c01)
+- **Demo Videosu:** [YouTube (Gerçek T3-GEM-O1 Canlı Çıkarım)](https://youtu.be/PThbBr_jhlQ)
 - **Lisans:** MIT ([`takimlar/gemdenetim/LICENSE`](takimlar/gemdenetim/LICENSE)). Test ve demo görüntülerindeki [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) örnekleri yalnızca ticari olmayan amaçla kullanılan **CC BY-NC-SA 4.0** lisansına tabidir.
 
 ---
