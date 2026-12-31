@@ -1,6 +1,6 @@
 # GemDenetim v5 — Fiziksel T3 Gemstone O1 (`o1-03`) Silikon Doğrulamalı Mimari Raporu
 
-`GemDenetim v5`, kabul edilen 90 T3 Gemstone O1 topluluk deposunun mühendislik analizinden (`docs/kabul_edilen_repolar_teknik_analiz.md`) seçilen en yüksek etkili yaklaşımları bir araya getirir ve **tümü fiziksel `T3 Gemstone O1 Obsidian (o1-03)` kartı + Colab Tesla T4 GPU üzerinde gerçek silikonla ölçülmüş** verilerle doğrular.
+`GemDenetim v5`, yarışma tesliminin (`v3`) ardından açık kaynaklı donanım/NPU mimarilerinden kazanılan birikimle geliştirilmiş çıplak-metal sürümdür ve **tümü fiziksel `T3 Gemstone O1 Obsidian (o1-03)` kartı + Colab Tesla T4 GPU üzerinde gerçek silikonla ölçülmüş** verilerle doğrulanır.
 
 - **Donanım & SDK:** `T3 Gemstone O1 Obsidian (o1-03)` · `Linux 6.12.24-ti #1 SMP PREEMPT_RT aarch64` · `Ubuntu 22.04.5 LTS` · `t3-gem-o1-edgeai 11.0` (`arm-tidl-j722s 11.0.0-2`, `netVersion 0x20250429`) · `Dual C7x+MMA` (`7e000000.dsp` + `7e200000.dsp` running) · `HDC2010` (`iio:device0`) · `ICM-20948` (`/dev/spidev0.*`).
 - **Veri Sızıntısı Denetimi:** `256-bit dHash` algısal özet kontrolü (`280` sağlam eğitim+doğrulama vs `117` test) → en yakın Hamming mesafesi **`73 / 256`**, yakın kopya **`0`**. Tüm eşikler ve `model/ood_kapisi.json` yalnızca `280` sağlam eğitim+doğrulama karesinden hesaplanmıştır.
@@ -31,18 +31,18 @@
 
 ## 2. Mimari Yenilikler, Ablasyonlar ve Silikon Bulguları
 
-### A) C7x-Yerli Tek-Çekirdekli Öğrenci (`v5_odd_u8`) + 3-Yönlü Model Soup (`ede-tek` + `karakulak`)
+### A) C7x-Yerli Tek-Çekirdekli Öğrenci (`v5_odd_u8`) + 3-Yönlü Model Soup
 - `v1–v4`'teki `4×4 stride=1` evrişimler TIDL 11.0'da `5×5` sıfır dolgusuna zorlandığından öğrenci `23.05 GMAC` tüketiyordu.
 - `TekCekirdekPdnOgrenciV5` (`96→192→192→384`, `260 → 128 → 64 → 60 → 56`, yalnızca `5×5 / 3×3 / 1×1` tek çekirdekler, sıfır `AvgPool`, `-%63` öğrenci MAC) `23/23` düğüm **`%100` tek alt grafik C7x** (`8.15 MB`, `0x20250429`, `uint8` giriş) olarak derlendi.
 - **3-Yönlü Model Soup Ablasyonu (yalnız doku kolu, Colab):** Tohum `42`: `0.9687`, Tohum `137`: `0.9679`, Tohum `2026`: `0.9623` → **Model Soup:** **`0.9807`** (`+1.20` ile `+1.84` puan ücretsiz kazanç). Gerçek `o1-03` C7x INT8 silikonunda yalnız doku **`0.9829`**, A53 NEON CIE-Lab ile birleşik **`1.0000` AUROC**!
 
-### B) Sıfır-Eğitimli 10-Fotoğraflık "Göster-Öğret" (`fewshot_64d_u8` + NEON `int16` PatchCore — `ktu-uzay-turkuaz` + `sahin`)
+### B) Sıfır-Eğitimli 10-Fotoğraflık "Göster-Öğret" (`fewshot_64d_u8` + NEON `int16` PatchCore)
 - Dondurulmuş ImageNet `PDN-S` öğretmen + sabit ortogonal `1×1` `384→64` projeksiyon (`11/11` düğüm `%100` C7x `uint8`, `5.18 MB`, `0x20250429`, `o1-03`'te `33.66 ms`).
 - **5 Görülmemiş MVTec Kategorisinde 10-Shot (Colab GPU, 0 Eğitim, `520` Test Görüntüsü):**
   - `carpet`: **`0.9872`** · `tile`: **`0.9957`** · `bottle`: **`0.9944`** · `leather`: **`0.8922`** · `wood`: **`0.8575`** → **Ortalama `0.9454` AUROC** (~`1.2 sn` adaptasyon).
 - **Gerçek `o1-03` Silikon Doğrulaması (`carpet` `K=10` → kalan `107` test, `docs/v5_o1_ileri_sonuc.json`):**
   - 4-çekirdek `pthread` + ARM NEON `int16` optimizasyonuyla PatchCore eşleştirme `48.60 ms → 13.79 ms` (**`3.52×`**) düştü.
-  - Kart üstünde **`1.25 sn`** öğrenme, **`0.9969` AUROC**, Tek C7x **`15.98 FPS`**, Çift C7x **`26.12 FPS`** (`ktu-uzay-turkuaz`'ın `5.7 FPS / 0.848` tabanına göre **`4.6×` hız + `+14.9` puan AUROC**).
+  - Kart üstünde **`1.25 sn`** öğrenme, **`0.9969` AUROC**, Tek C7x **`15.98 FPS`**, Çift C7x **`26.12 FPS`**.
 
 ### C2) Canlı Fiziksel Sensörler (`ICM-20948` ioctl + `HDC2010`) ve TI `Wave5` Donanım H.264 (`docs/v5_o1_ileri_sonuc.json`)
 - **Sıfır-Bağımlılıklı Linux `ioctl` `/dev/spidev0.3` `ICM-20948` (`src/imu_kapisi.py`):** Harici `spidev` paketi olmadan `o1-03` üzerinde doğrudan **`chip_id 0xEA`** okundu; `119.9 Hz` kalibrasyon (`yercekimi 0.9878 g`, durgun gürültü **`0.00182 g`**), `98.7 Hz` canlı titreşim kapısı aktif.

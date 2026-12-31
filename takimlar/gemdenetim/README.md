@@ -1,4 +1,34 @@
-# GemDenetim — T3-GEM-O1 Üzerinde Tekstil Yüzey Kusur Tespiti
+# GemDenetim — T3-GEM-O1 Üzerinde Tekstil Yüzey Kusur Tespiti (`v5` Çıplak-Metal Dalı)
+
+> **Bu dal (`v5`), yarışma tesliminin (`v3`, jüri kart doğrulaması: `AUROC 1,0000 @ 13,1 FPS`) ardından geliştirilen çıplak-metal C/NEON & Rust sürümüdür.** Tüm `v5` sonuçları fiziksel `T3 Gemstone O1 Obsidian (o1-03)` kartı üzerinde doğrudan ölçülmüştür. Ayrıntılı teknik rapor: **[docs/v5_mimari_tasarim.md](docs/v5_mimari_tasarim.md)**.
+
+## `v5` Öne Çıkan Gerçek Silikon Sonuçları (`o1-03`, 0 Python / 0 ONNX Runtime)
+
+| Motor (`o1-03` Gerçek Silikon) | Donanım Dağılımı | AUROC (`117` test) | Gerçek FPS | RAM (RSS) |
+|---|---|---:|---:|---:|
+| `v3` Python + ONNX Runtime *(yarışma teslimi)* | `1×C7x` / `2×C7x` | `1,0000` | `13,09` / `22,62` | `~380 MB` |
+| **`v5` Salt-C `gemdenetim_c_rt` (`v5_odd_u8`)** | `1×C7x_1 + A53 NEON` | **`1,0000`** | **`20,74 FPS`** (`48,2 ms`) | **`10,73 MB`** |
+| **`v5` Salt-C `gemdenetim_c_rt` (3-Kol)** | `C7x_1 \|\| C7x_2 AE \|\| A53 NEON` | **`1,0000`** | **`20,60 FPS`** (`48,5 ms`) | **`13,29 MB`** |
+| **`v5` Salt-C `gemdenetim_c_rt` (Çift-C7x)** | `2×C7x` örtüşmeli + NEON | **`1,0000`** | **`35,67 FPS`** (`196×` CPU) | **`19,47 MB`** |
+| **`v5` Sıfır-Crate Rust `gemdenetim-rt`** | `1×C7x` / `2×C7x` paralel | `1,0000` | **`20,69` / `33,90 FPS`** | `26,4 / 39,0 MB` |
+| **`v5` 10-Shot "Göster-Öğret" (`fewshot_64d_u8`)** | `11/11` C7x + 4-Çek. NEON `int16` | **`0,9969`** (`1,25 sn` öğrenme) | **`15,98` / `26,12 FPS`** | 5 MVTec kat. ort. `0,9454` |
+
+- **2.000-Kare Kararlılık Testi (`2×C7x v5_odd_u8`):** `34,42 FPS`, `19,56 MB RSS`, `43,4 → 49,0 °C`, **`DDR_SHARED_MEM: 18/18` (`0 B` sızıntı)**.
+- **Donanım Entegrasyonu:** TI `Wave5` donanım H.264 (`v4l2h264enc`) + `0,169 ms` Sıfır-Kopya 720p NV12 HUD, sıfır bağımlılıklı Linux `ioctl` `/dev/spidev0.3` **`ICM-20948` (`0xEA`, `98,7–119,9 Hz`)**, canlı `TI HDC2010`, 11B Weber OOD kapısı ve `SIGTERM` TIOVX koruması.
+
+```bash
+# v5 Salt-C + ARM NEON derleme ve gerçek kart ölçümü (<1 sn, dış kütüphane yok)
+bash src/native/derle.sh
+./src/native/gemdenetim_c_rt kart-olcum model/v5 --cift --uint8 --artifacts v5_odd_u8 --tekrar 200
+
+# v5 Sıfır-Crate çevrimdışı Rust derleme ve ölçüm
+(cd src/rust/gemdenetim_rt && cargo build --release --offline)
+./src/rust/gemdenetim_rt/target/release/gemdenetim-rt kart-olcum model/v5 --cift --uint8 --artifacts v5_odd_u8 --tekrar 200
+```
+
+---
+
+## Yarışma Taban Mimarisi (`v3` — Resmî Teslim)
 
 Yalnızca **kusursuz** tekstil yüzeyiyle (MVTec AD *carpet*) eğitilen heterojen bir uç denetim sistemi: öğretmen–öğrenci doku ağı (EfficientAD-S / PDN-S) kartın yapay zekâ hızlandırıcısında (**C7x DSP + MMA, TIDL INT8, 22/22 düğüm**) çalışırken, eşzamanlı olarak ARM Cortex-A53'te koşan küresel ışıktan bağımsız **görüntüye göreli CIE-Lab renk/ton sapması kolu** düşük kontrastlı renk lekelerini yakalar; sistem renk lekesi, delik, kesik, iplik ve metal kirlenme gibi kusurları **hiç görmeden** tespit eder ve ısı haritasıyla yerini gösterir.
 
