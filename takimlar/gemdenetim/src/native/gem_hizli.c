@@ -776,3 +776,190 @@ int gem_nv12_hud_ciz(
     }
     return 0;
 }
+
+/* ---------------------------------------------------------------------------
+ * v6: Sıfır-Kopya NV12 Anomali Isı Bindirmesi + Saf-C Göster-Öğret Coreset
+ * --------------------------------------------------------------------------- */
+
+/* Anomali haritasındaki (grid×grid) eşik üstü sıcak yamaları doğrudan NV12 UV düzlemine kırmızı
+ * ton olarak bindirir (RGB dönüşümü yok, <0,05 ms). */
+int gem_nv12_isi_bindirme(
+    uint8_t *uv_plane,
+    int w, int h,
+    const float *harita,
+    int grid,
+    float esik
+) {
+    if (!uv_plane || !harita || w < 64 || h < 64 || grid < 4) return -1;
+    const int side = (w < h) ? w : h;
+    const int ox = (w - side) / 2;
+    const int oy = (h - side) / 2;
+    const int uv_h = h >> 1;
+    const float payda = (esik > 0.05f ? esik : 0.05f) * 1.5f;
+
+    for (int gy = 0; gy < grid; ++gy) {
+        for (int gx = 0; gx < grid; ++gx) {
+            float v = harita[gy * grid + gx];
+            if (v <= esik) continue;
+            float siddet = (v - esik) / payda;
+            if (siddet > 1.0f) siddet = 1.0f;
+            int px0 = ox + (gx * side) / grid;
+            int py0 = oy + (gy * side) / grid;
+            int px1 = ox + ((gx + 1) * side) / grid;
+            int py1 = oy + ((gy + 1) * side) / grid;
+            const int serit_h = (h >= 240) ? 32 : 20;
+            if (py0 < serit_h) py0 = serit_h;
+            if (py1 <= py0) continue;
+            int uy0 = py0 >> 1, uy1 = (py1 + 1) >> 1;
+            int ux0 = px0 & ~1, ux1 = px1 & ~1;
+            if (uy1 > uv_h) uy1 = uv_h;
+            if (ux1 > w) ux1 = w;
+            for (int uy = uy0; uy < uy1; ++uy) {
+                uint8_t *row = uv_plane + (size_t)uy * (size_t)w;
+                for (int ux = ux0; ux < ux1; ux += 2) {
+                    /* Kırmızıya doğru harmanla: hedef U=84, V=250 */
+                    float u_val = (float)row[ux] * (1.0f - 0.65f * siddet) + 84.0f * (0.65f * siddet);
+                    float v_val = (float)row[ux + 1] * (1.0f - 0.75f * siddet) + 250.0f * (0.75f * siddet);
+                    row[ux] = clamp_u8((int)u_val);
+                    row[ux + 1] = clamp_u8((int)v_val);
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* 56×56×64 C7x Few-Shot gömmesini 2×2 ortalamayla 28×28×64 L2-normalize int8'e indirger. */
+int gem_fewshot_havuz_28_i8(const float *f56_nchw64, int8_t *out_28x64_i8) {
+    if (!f56_nchw64 || !out_28x64_i8) return -1;
+    const size_t plane = GEM_MAP56 * GEM_MAP56;
+    float vec[64];
+    for (int y = 0; y < 28; ++y) {
+        int y0 = y * 2, y1 = y0 + 1;
+        for (int x = 0; x < 28; ++x) {
+            int x0 = x * 2, x1 = x0 + 1;
+            size_t i00 = (size_t)y0 * GEM_MAP56 + (size_t)x0;
+            size_t i01 = (size_t)y0 * GEM_MAP56 + (size_t)x1;
+            size_t i10 = (size_t)y1 * GEM_MAP56 + (size_t)x0;
+            size_t i11 = (size_t)y1 * GEM_MAP56 + (size_t)x1;
+            float s2 = 0.0f;
+            for (int c = 0; c < 64; ++c) {
+                const float *ch = f56_nchw64 + (size_t)c * plane;
+                float m = 0.25f * (ch[i00] + ch[i01] + ch[i10] + ch[i11]);
+                vec[c] = m;
+                s2 += m * m;
+            }
+            float inv = 127.0f / sqrtf(s2 > 1e-12f ? s2 : 1e-12f);
+            int8_t *dst = out_28x64_i8 + ((size_t)y * 28 + (size_t)x) * 64;
+            for (int c = 0; c < 64; ++c) {
+                int iv = (int)lrintf(vec[c] * inv);
+                if (iv < -127) iv = -127;
+                if (iv > 127) iv = 127;
+                dst[c] = (int8_t)iv;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Ağırlıksız C/NEON yerel 28×28×16 yama gömmesi (x86/kartsız yerel Göster-Öğret testi için). */
+int gem_yerel_gomme_28_i8(const uint8_t *rgb256, int8_t *out_28x16_i8) {
+    if (!rgb256 || !out_28x16_i8) return -1;
+    float oz3[GEM_MAP56 * GEM_MAP56 * 3];
+    float oz7[GEM_MAP56 * GEM_MAP56 * 3];
+    if (gem_renk_ozellik_56(rgb256, 3, oz3) != 0) return -1;
+    if (gem_renk_ozellik_56(rgb256, 7, oz7) != 0) return -1;
+
+    float fvec[28 * 28 * 16];
+    for (int y = 0; y < 28; ++y) {
+        for (int x = 0; x < 28; ++x) {
+            float m3[3] = {0}, s3[3] = {0}, m7[3] = {0}, s7[3] = {0};
+            for (int dy = 0; dy < 2; ++dy) {
+                for (int dx = 0; dx < 2; ++dx) {
+                    int idx = ((y * 2 + dy) * GEM_MAP56 + (x * 2 + dx)) * 3;
+                    for (int c = 0; c < 3; ++c) {
+                        m3[c] += 0.25f * oz3[idx + c];
+                        m7[c] += 0.25f * oz7[idx + c];
+                    }
+                }
+            }
+            for (int dy = 0; dy < 2; ++dy) {
+                for (int dx = 0; dx < 2; ++dx) {
+                    int idx = ((y * 2 + dy) * GEM_MAP56 + (x * 2 + dx)) * 3;
+                    for (int c = 0; c < 3; ++c) {
+                        float d3 = oz3[idx + c] - m3[c];
+                        float d7 = oz7[idx + c] - m7[c];
+                        s3[c] += 0.25f * d3 * d3;
+                        s7[c] += 0.25f * d7 * d7;
+                    }
+                }
+            }
+            /* Renk farkı (R-G, G-B) 8×8 blok ortalaması */
+            int py0 = (y * 2 + GEM_MARGIN) * 4, px0 = (x * 2 + GEM_MARGIN) * 4;
+            float rs = 0, gs = 0, bs = 0;
+            for (int r = 0; r < 8; ++r) {
+                const uint8_t *row = rgb256 + ((size_t)(py0 + r) * GEM_IN_SIZE + (size_t)px0) * 3;
+                for (int c = 0; c < 8; ++c) {
+                    rs += row[3 * c]; gs += row[3 * c + 1]; bs += row[3 * c + 2];
+                }
+            }
+            float inv64 = 1.0f / (64.0f * 255.0f);
+            float *dst = fvec + ((size_t)y * 28 + (size_t)x) * 16;
+            for (int c = 0; c < 3; ++c) {
+                dst[c]     = m3[c];
+                dst[3 + c] = sqrtf(s3[c]);
+                dst[6 + c] = m7[c];
+                dst[9 + c] = sqrtf(s7[c]);
+            }
+            dst[12] = fabsf(m3[0] - m7[0]);
+            dst[13] = fabsf(m3[1] - m7[1]);
+            dst[14] = (rs - gs) * inv64 * 10.0f;
+            dst[15] = (gs - bs) * inv64 * 10.0f;
+        }
+    }
+    return gem_l2_nicemle_i8(fvec, 28 * 28, 16, out_28x16_i8);
+}
+
+/* Saf-C açgözlü K-Center Coreset seçimi: n_havuz×d içinden en temsili m_hedef×d yamayı seçer. */
+int gem_coreset_sec_i8(
+    const int8_t *havuz, int n_havuz, int d,
+    int m_hedef, int8_t *out_banka
+) {
+    if (!havuz || !out_banka || n_havuz <= 0 || m_hedef <= 0 || d <= 0) return -1;
+    if (n_havuz <= m_hedef) {
+        memcpy(out_banka, havuz, (size_t)n_havuz * (size_t)d);
+        return n_havuz;
+    }
+    float *min_uz = (float *)malloc((size_t)n_havuz * sizeof(float));
+    float *yeni_uz = (float *)malloc((size_t)n_havuz * sizeof(float));
+    if (!min_uz || !yeni_uz) { free(min_uz); free(yeni_uz); return -1; }
+
+    /* İlk merkezi seç */
+    memcpy(out_banka, havuz, (size_t)d);
+    gem_patchcore_esle_i8(havuz, n_havuz, out_banka, 1, d, min_uz);
+    int secilen = 1;
+
+    /* 8'li bloklar hâlinde en uzak yamaları ekleyerek A53'te <0,4 sn'de coreset kur */
+    while (secilen < m_hedef) {
+        int blok = m_hedef - secilen;
+        if (blok > 8) blok = 8;
+        for (int b = 0; b < blok; ++b) {
+            int best_i = 0;
+            float best_v = -1.0f;
+            for (int i = 0; i < n_havuz; ++i) {
+                if (min_uz[i] > best_v) { best_v = min_uz[i]; best_i = i; }
+            }
+            min_uz[best_i] = -2.0f;
+            memcpy(out_banka + (size_t)(secilen + b) * (size_t)d,
+                   havuz + (size_t)best_i * (size_t)d, (size_t)d);
+        }
+        gem_patchcore_esle_i8(havuz, n_havuz, out_banka + (size_t)secilen * (size_t)d, blok, d, yeni_uz);
+        for (int i = 0; i < n_havuz; ++i) {
+            if (yeni_uz[i] < min_uz[i]) min_uz[i] = yeni_uz[i];
+        }
+        secilen += blok;
+    }
+    free(min_uz);
+    free(yeni_uz);
+    return secilen;
+}
