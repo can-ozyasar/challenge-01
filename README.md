@@ -1,6 +1,6 @@
 # GemDenetim — T3-GEM-O1 (TI AM67A) Üzerinde Gerçek Zamanlı Yüzey Kusur Tespiti
 
-[![T3 Gemstone Challenge](https://img.shields.io/badge/T3_Gemstone_Challenge-Edge_AI_Finalist-0b7285?style=flat)](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/overview)
+[![T3 Gemstone Challenge](https://img.shields.io/badge/T3_Gemstone_Challenge-Edge_AI-0b7285?style=flat)](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/overview)
 [![SoC](https://img.shields.io/badge/SoC-TI_AM67A_%C2%B7_2xC7x_+_4xA53-d9480f?style=flat&logo=texasinstruments&logoColor=white)](https://www.ti.com/product/AM67A)
 [![AUROC](https://img.shields.io/badge/MVTec_AUROC-1.0000-2f9e44?style=flat)](takimlar/gemdenetim/README.md)
 [![Throughput](https://img.shields.io/badge/2xC7x_Saf--C-35.67_FPS_%28196x_CPU%29-1971c2?style=flat)](takimlar/gemdenetim/docs/v5_mimari_tasarim.md)
@@ -25,7 +25,7 @@
 
 **GemDenetim**, yalnızca **kusursuz** yüzey örnekleriyle eğitilen ve çıkarımı tamamen **T3 Gemstone O1 (TI AM67A)** geliştirme kartı üzerinde, internetsiz olarak yapan heterojen bir endüstriyel anomali tespit sistemidir.
 
-- **Yarışma Tabanı (`v3` — Resmî Jüri Teslimi, `main` dalı):** EfficientAD-S (PDN-S) doku ağı **C7x DSP + MMA (TIDL INT8, 22/22 düğüm)** üzerinde çalışırken, boşta kalan **ARM Cortex-A53** çekirdeğinde eşzamanlı koşan küresel ışıktan bağımsız **CIE-Lab Mahalanobis renk sapması** kolu düşük kontrastlı lekeleri yakalar. Jüri kartında **`1,0000` AUROC** ve **`13,1 FPS`** ile doğrulanarak **T3 Gemstone Challenge · Edge AI Finalisti** oldu.
+- **Yarışma Tabanı (`v3` — Resmî Jüri Teslimi, `main` dalı):** EfficientAD-S (PDN-S) doku ağı **C7x DSP + MMA (TIDL INT8, 22/22 düğüm)** üzerinde çalışırken, boşta kalan **ARM Cortex-A53** çekirdeğinde eşzamanlı koşan küresel ışıktan bağımsız **CIE-Lab Mahalanobis renk sapması** kolu düşük kontrastlı lekeleri yakalar. Jüri kartında **`1,0000` AUROC** ve **`13,1 FPS`** ile doğrulandı.
 - **Yarışma Sonrası Silikon Optimizasyonu (`v5` — Gerçek `o1-03` Silikonu):** Python ve ONNX Runtime tamamen kaldırılarak doğrudan **`libvx_tidl_rt.so`** üzerinden çalışan **saf-C99 + ARM NEON** ve **sıfır-crate Rust** motorları yazıldı; çift C7x çekirdeğinde **`35,67 FPS`** (ARM CPU'ya göre **`196×`** hızlanma), **`10,73 MB` RSS** (tek çekirdek) / **`19,47 MB` RSS** (çift çekirdek), **2.000-kare stres testinde `0 B` bellek sızıntısı** ve **10-shot "Göster-Öğret"** (`1,25 sn` kart üstü öğrenmeyle `0,9969` AUROC) elde edildi.
 - **Tek-İkili Canlı Video & Gömülü SCADA (`v6` — Aktif Varsayılan Dal):** Yalnızca `libc` + `libm` kullanan **`118 KB`** boyutunda tek bir C99/NEON ikilisi (`gemdenetim_v6_canli`) ile sıfır-kopya NV12 → **TI Wave5 H.264** kaydı, saf-C NV12→JPEG kodlayıcı ve gömülü çok-iş-parçacıklı HTTP/MJPEG SCADA sunucusu eklendi.
 
@@ -75,7 +75,7 @@ Yarışma değerlendirme betikleri (`olcum/calistir.py` ve `olcum/kontrol.py`) t
 |---|---|
 | **`v6`** *(varsayılan)* | En güncel sürüm: `v5` gerçek `o1-03` silikon motorları + `118 KB` tek-ikili saf-C99/NEON canlı video & SCADA motoru |
 | [`v5`](https://github.com/can-ozyasar/challenge-01/tree/v5) | Gerçek `o1-03` silikonu üzerinde doğrulanmış 0-Python C/Rust motorları (`35,67 FPS`, `10,73 MB RSS`) |
-| [`main`](https://github.com/can-ozyasar/challenge-01/tree/main) | T3 Gemstone Challenge · Edge AI **resmî `v3` jüri teslimi** (`1,0000` AUROC, `13,1 FPS`, Finalist) |
+| [`main`](https://github.com/can-ozyasar/challenge-01/tree/main) | T3 Gemstone Challenge · Edge AI **resmî `v3` jüri teslimi** (`1,0000` AUROC, `13,1 FPS`) |
 
 ---
 
