@@ -1,6 +1,25 @@
-# GemDenetim — T3-GEM-O1 Üzerinde Tekstil Yüzey Kusur Tespiti (`v5` Çıplak-Metal Dalı)
+# GemDenetim — T3-GEM-O1 Üzerinde Yüzey Kusur Tespiti (`v6` Tek-İkili Canlı Video & SCADA Dalı)
 
-> **Bu dal (`v5`), yarışma tesliminin (`v3`, jüri kart doğrulaması: `AUROC 1,0000 @ 13,1 FPS`) ardından geliştirilen çıplak-metal C/NEON & Rust sürümüdür.** Tüm `v5` sonuçları fiziksel `T3 Gemstone O1 Obsidian (o1-03)` kartı üzerinde doğrudan ölçülmüştür. Ayrıntılı teknik rapor: **[docs/v5_mimari_tasarim.md](docs/v5_mimari_tasarim.md)**.
+> **Bu dal (`v6`), `v5`'in tüm gerçek `o1-03` silikon motorlarını içerir ve üzerine Python, ONNX Runtime, OpenCV ve `libjpeg` olmadan çalışan `118 KB`'lık tek bir C99/NEON canlı video + Wave5 H.264 + gömülü HTTP/MJPEG SCADA motoru (`gemdenetim_v6_canli`) ekler.**
+> - Ayrıntılı `v6` mimari & doğrulama raporu: **[docs/v6_mimari_tasarim.md](docs/v6_mimari_tasarim.md)**
+> - Ayrıntılı `v5` gerçek `o1-03` silikon raporu: **[docs/v5_mimari_tasarim.md](docs/v5_mimari_tasarim.md)**
+
+## `v6` Tek-İkili Canlı Video & Gömülü C SCADA Motoru (`gemdenetim_v6_canli`)
+
+- **Sıfır Dış Bağımlılık (`118 KB`):** Yalnızca `libc` + `libm` (`-ldl -lpthread -lm`), `-O3 -Wall -Wextra -Werror` ile `0` uyarı; Python/ORT/OpenCV/libjpeg yok.
+- **İki Canlı Mod:** `--mod goster-ogret` (canlı video akışının ilk `K` sağlam karesinden kart üzerinde `fewshot_64d_u8` + 4-çekirdek NEON PatchCore ile yeni ürün öğrenip anında denetime geçiş; x86/kartsız ortamda `--yerel-gomme` yedeği) ve `--mod uretim` (`v5_odd_u8` `C7x_1` \|\| paralel A53 NEON CIE-Lab).
+- **Sıfır-Kopya NV12 → Wave5 H.264 + Saf-C NV12→JPEG SCADA:** `src/native/gem_jpeg.c` (RGB dönüşümü olmadan 4:2:0 DCT Baseline JPEG) + gömülü çok-iş-parçacıklı C HTTP sunucusu (`/`, `/mjpeg`, `/durum`, `POST /yeniden-ogren`) + Wave5 `v4l2h264enc` MP4 kaydı.
+- **Yerel `x86_64` Uçtan Uca Doğrulama:** 60-kare hareketli konveyör videosunda `59,68 ms` 10-kare öğrenme, **`35/35`** kusur tespiti, **`0/15`** yanlış alarm, **`3,86 MB RSS`** (canlı HTTP/MJPEG açıkken), `SIGTERM` temiz kapanış *(fiziksel O1 silikon ölçümü bir sonraki kart oturumunda eklenecektir)*.
+
+```bash
+# v6 tek ikili derleme (<1 sn) ve canlı video + gömülü SCADA çalıştırma
+bash src/native/derle.sh
+./src/native/gemdenetim_v6_canli \
+  --mod goster-ogret --kaynak video.mp4 --model-dizini model/v5 \
+  --egit-kare 10 --banka 1024 --web-port 8765 --cikti-video cikti.mp4
+```
+
+---
 
 ## `v5` Öne Çıkan Gerçek Silikon Sonuçları (`o1-03`, 0 Python / 0 ONNX Runtime)
 
